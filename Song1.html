@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Нас не догонят - Терминал</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            background-color: #000;
+            color: #0f0;
+            font-family: 'Courier New', monospace;
+            height: 100vh;
+            overflow: hidden;
+            padding: 20px;
+            position: relative;
+        }
+        
+        #song-info {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            font-size: 14px;
+            opacity: 0.7;
+        }
+        
+        #terminal {
+            border: 1px solid #333;
+            height: 100%;
+            padding: 20px;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+        
+        #lyrics-container {
+            flex: 1;
+            overflow-y: auto;
+            margin-bottom: 20px;
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 20px;
+            padding-right: 10px;
+        }
+        
+        .column {
+            white-space: pre-wrap;
+            line-height: 1.5;
+            font-size: 18px;
+        }
+        
+        #input-line {
+            display: flex;
+            align-items: center;
+            border-top: 1px solid #333;
+            padding-top: 10px;
+        }
+        
+        #prompt {
+            margin-right: 8px;
+        }
+        
+        #input-field {
+            background: transparent;
+            border: none;
+            color: #0f0;
+            font-family: 'Courier New', monospace;
+            font-size: 18px;
+            outline: none;
+            width: 100%;
+        }
+        
+        .cursor {
+            display: inline-block;
+            width: 8px;
+            height: 18px;
+            background-color: #0f0;
+            margin-left: 2px;
+            animation: blink 1s infinite;
+        }
+        
+        @keyframes blink {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0; }
+        }
+        
+        /* Стили для скроллбара */
+        #lyrics-container::-webkit-scrollbar {
+            width: 8px;
+        }
+        
+        #lyrics-container::-webkit-scrollbar-track {
+            background: #000;
+        }
+        
+        #lyrics-container::-webkit-scrollbar-thumb {
+            background: #333;
+            border-radius: 4px;
+        }
+        
+        #lyrics-container::-webkit-scrollbar-thumb:hover {
+            background: #555;
+        }
+    </style>
+</head>
+<body>
+    <div id="song-info">нас не догонят - 2000/0/0</div>
+    
+    <div id="terminal">
+        <div id="lyrics-container">
+            <div class="column" id="column1"></div>
+            <div class="column" id="column2"></div>
+            <div class="column" id="column3"></div>
+        </div>
+        
+        <div id="input-line">
+            <span id="prompt">></span>
+            <input type="text" id="input-field" autofocus>
+            <span class="cursor"></span>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const columns = [
+                document.getElementById('column1'),
+                document.getElementById('column2'),
+                document.getElementById('column3')
+            ];
+            
+            const inputField = document.getElementById('input-field');
+            const lyricsContainer = document.getElementById('lyrics-container');
+            
+            const songText = `Нас не догонят...
+Только скажи,
+Дальше нас двое.
+Только огни
+Аэродрома.
+Мы убежим,
+Нас не догонят.
+Дальше от них,
+Дальше от дома.
+Ночь-проводник
+Спрячь наши тени
+За облака.
+За облаками
+Нас не найдут,
+Нас не изменят.
+Им не достать
+Звезды руками.
+Небо уронит
+Ночь на ладони.
+Нас не догонят,
+Нас не догонят.
+Небо уронит
+Ночь на ладони.
+Нас не догонят,
+Нас не догонят.
+Нас не догонят...
+Мы убежим,
+Все будет просто.
+Ночь упадет,
+Небо уронит.
+И пустота на перекрестках.
+И пустота нас не догонит.
+Не говори, им не понятно.
+Только без них,
+Только не мимо.
+Лучше никак,
+Но не обратно.
+Только не с ними.
+Только не с ними.
+Нас не догонят...
+Небо уронит
+Ночь на ладони.
+Нас не догонят,
+Нас не догонят.
+Небо уронит
+Ночь на ладони.
+Нас не догонят,
+Нас не догонят.
+Нас не догонят...`;
+
+            
+            const lines = songText.split('\n');
+            
+            const linesPerColumn = Math.ceil(lines.length / 3);
+            const columnTexts = [
+                lines.slice(0, linesPerColumn).join('\n'),
+                lines.slice(linesPerColumn, linesPerColumn * 2).join('\n'),
+                lines.slice(linesPerColumn * 2).join('\n')
+            ];
+            
+            let currentColumn = 0;
+            let currentIndex = 0;
+            let typingSpeed = 70;
+            
+            function typeText() {
+                if (currentColumn < 3) {
+                    if (currentIndex < columnTexts[currentColumn].length) {
+                    
+                        columns[currentColumn].textContent += columnTexts[currentColumn].charAt(currentIndex);
+                        currentIndex++;
+                        
+                    
+                        lyricsContainer.scrollTop = lyricsContainer.scrollHeight;
+                        
+                    
+                        setTimeout(typeText, typingSpeed);
+                    } else {
+                    
+                        currentColumn++;
+                        currentIndex = 0;
+                        setTimeout(typeText, typingSpeed * 10); // Небольшая пауза между колонками
+                    }
+                }
+            }
+            
+    
+            inputField.addEventListener('keydown', function(e) {
+                if (e.key === 'Enter') {
+                    e.preventDefault();
+                    inputField.style.display = 'none';
+                    document.querySelector('.cursor').style.display = 'none';
+                    document.getElementById('prompt').style.display = 'none';
+                    
+                
+                    setTimeout(typeText, 500);
+                }
+            });
+        });
+    </script>
+</body>
+</html>
